@@ -6,6 +6,7 @@ import AlertTriangle from "lucide-react-native/icons/triangle-alert";
 import ChevronDown from "lucide-react-native/icons/chevron-down";
 import Layers from "lucide-react-native/icons/layers";
 import type { AgentProfilePickerRow } from "@/agent-profiles";
+import { useIsCompactFormFactor } from "@/constants/layout";
 import { IndependentScrollBoundary } from "@/components/ui/independent-scroll-boundary";
 import {
   MODEL_PICKER_ROW_HEIGHT,
@@ -555,13 +556,19 @@ function CollapsibleSectionHeader({
   onToggle?: () => void;
   testID: string;
 }) {
+  const isCompact = useIsCompactFormFactor();
   const accessibilityState = useMemo(() => ({ expanded }), [expanded]);
   const webExpandedProps = useMemo(
     () => (isWeb ? ({ "aria-expanded": expanded } as const) : null),
     [expanded],
   );
   return (
-    <View style={styles.sectionHeader}>
+    <View
+      style={[
+        styles.sectionHeader,
+        isCompact ? styles.sectionHeaderCompact : styles.sectionHeaderWide,
+      ]}
+    >
       {onToggle ? (
         <PressHighlight
           {...webExpandedProps}
@@ -854,8 +861,13 @@ const styles = StyleSheet.create((theme) => ({
     flexDirection: "row",
     alignItems: "center",
     gap: theme.spacing[2],
-    // Matches ModelBrowserRow's leading/trailing rail so icons and chevrons line up cleanly.
-    paddingHorizontal: { xs: theme.spacing[4], md: theme.spacing[3] },
+  },
+  // Matches ModelBrowserRow's leading/trailing rail so icons and chevrons line up cleanly.
+  sectionHeaderCompact: {
+    paddingHorizontal: theme.spacing[4],
+  },
+  sectionHeaderWide: {
+    paddingHorizontal: theme.spacing[3],
   },
   sectionHeaderPress: {
     ...StyleSheet.absoluteFill,
